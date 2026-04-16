@@ -1,0 +1,202 @@
+#!/usr/bin/env sh
+# ეს ნიშნავს რომ სკრიპტი გაეშვება sh (shell)-ით
+
+# Resolve links: $0 may be a link
+PRG="$0"
+# $0 არის სკრიპტის მისამართი
+
+# Need this for relative symlinks.
+while [ -h "$PRG" ] ; do
+    # თუ ეს ფაილი symlink-ია (shortcut)
+    ls=`ls -ld "$PRG"`
+    link=`expr "$ls" : '.*-> \(.*\)$'`
+    # იღებს რეალურ მისამართს
+
+    if expr "$link" : '/.*' > /dev/null; then
+        PRG="$link"
+        # თუ absolute path-ია
+    else
+        PRG=`dirname "$PRG"`"/$link"
+        # თუ relative path-ია
+    fi
+done
+
+SAVED="`pwd`"
+# ინახავს მიმდინარე დირექტორიას
+
+cd "`dirname \"$PRG\"`/" >/dev/null
+# გადადის სკრიპტის ფოლდერში
+
+APP_HOME="`pwd -P`"
+# იღებს პროექტის რეალურ path-ს
+
+cd "$SAVED" >/dev/null
+# ბრუნდება უკან
+
+APP_NAME="Gradle"
+APP_BASE_NAME=`basename "$0"`
+# სკრიპტის სახელი
+
+# Add default JVM options here.
+DEFAULT_JVM_OPTS='"-Xmx64m" "-Xms64m"'
+# Java-სთვის მეხსიერების მინ/მაქს ზომა
+
+# Use the maximum available file descriptors
+MAX_FD="maximum"
+
+warn () {
+    echo "$*"
+    # warning-ის დაბეჭდვა
+}
+
+die () {
+    echo
+    echo "$*"
+    echo
+    exit 1
+    # შეცდომის შემთხვევაში პროგრამის გაჩერება
+}
+
+# OS specific support
+# ამოწმებს ოპერაციულ სისტემას
+cygwin=false
+msys=false
+darwin=false
+nonstop=false
+
+case "`uname`" in
+  CYGWIN* )
+    cygwin=true
+    ;;
+  Darwin* )
+    darwin=true
+    # macOS
+    ;;
+  MINGW* )
+    msys=true
+    # Windows Git Bash
+    ;;
+  NONSTOP* )
+    nonstop=true
+    ;;
+esac
+
+CLASSPATH=$APP_HOME/gradle/wrapper/gradle-wrapper.jar
+# ეს არის Gradle Wrapper-ის მთავარი jar ფაილი
+
+# Determine the Java command
+if [ -n "$JAVA_HOME" ] ; then
+    # თუ JAVA_HOME დაყენებულია
+
+    if [ -x "$JAVA_HOME/jre/sh/java" ] ; then
+        JAVACMD="$JAVA_HOME/jre/sh/java"
+    else
+        JAVACMD="$JAVA_HOME/bin/java"
+    fi
+
+    if [ ! -x "$JAVACMD" ] ; then
+        die "ERROR: JAVA_HOME is set to an invalid directory: $JAVA_HOME"
+        # თუ არასწორი გზაა
+    fi
+else
+    JAVACMD="java"
+    # იყენებს default java-ს PATH-დან
+
+    which java >/dev/null 2>&1 || die "ERROR: JAVA_HOME is not set..."
+    # თუ java საერთოდ არ არის
+fi
+
+# Increase the maximum file descriptors
+if [ "$cygwin" = "false" -a "$darwin" = "false" -a "$nonstop" = "false" ] ; then
+    MAX_FD_LIMIT=`ulimit -H -n`
+    # იღებს მაქსიმალურ limit-ს
+
+    if [ $? -eq 0 ] ; then
+        if [ "$MAX_FD" = "maximum" -o "$MAX_FD" = "max" ] ; then
+            MAX_FD="$MAX_FD_LIMIT"
+        fi
+
+        ulimit -n $MAX_FD
+        # აყენებს ახალ limit-ს
+
+        if [ $? -ne 0 ] ; then
+            warn "Could not set maximum file descriptor limit"
+        fi
+    else
+        warn "Could not query maximum file descriptor limit"
+    fi
+fi
+
+# macOS სპეციფიკური პარამეტრები
+if $darwin; then
+    GRADLE_OPTS="$GRADLE_OPTS \"-Xdock:name=$APP_NAME\" \"-Xdock:icon=$APP_HOME/media/gradle.icns\""
+fi
+
+# Windows compatibility (Cygwin/MSYS)
+if [ "$cygwin" = "true" -o "$msys" = "true" ] ; then
+    # გზების კონვერტაცია Windows ფორმატში
+    APP_HOME=`cygpath --path --mixed "$APP_HOME"`
+    CLASSPATH=`cygpath --path --mixed "$CLASSPATH"`
+
+    JAVACMD=`cygpath --unix "$JAVACMD"`
+
+    # არგუმენტების დამუშავება
+    ROOTDIRSRAW=`find -L / -maxdepth 1 -mindepth 1 -type d 2>/dev/null`
+
+    SEP=""
+    for dir in $ROOTDIRSRAW ; do
+        ROOTDIRS="$ROOTDIRS$SEP$dir"
+        SEP="|"
+    done
+
+    OURCYGPATTERN="(^($ROOTDIRS))"
+
+    if [ "$GRADLE_CYGPATTERN" != "" ] ; then
+        OURCYGPATTERN="$OURCYGPATTERN|($GRADLE_CYGPATTERN)"
+    fi
+
+    i=0
+    for arg in "$@" ; do
+        CHECK=`echo "$arg"|egrep -c "$OURCYGPATTERN" -`
+        CHECK2=`echo "$arg"|egrep -c "^-"`
+
+        if [ $CHECK -ne 0 ] && [ $CHECK2 -eq 0 ] ; then
+            eval `echo args$i`=`cygpath --path --ignore --mixed "$arg"`
+        else
+            eval `echo args$i`="\"$arg\""
+        fi
+        i=`expr $i + 1`
+    done
+
+    case $i in
+        0) set -- ;;
+        1) set -- "$args0" ;;
+        2) set -- "$args0" "$args1" ;;
+        3) set -- "$args0" "$args1" "$args2" ;;
+        4) set -- "$args0" "$args1" "$args2" "$args3" ;;
+        5) set -- "$args0" "$args1" "$args2" "$args3" "$args4" ;;
+        6) set -- "$args0" "$args1" "$args2" "$args3" "$args4" "$args5" ;;
+        7) set -- "$args0" "$args1" "$args2" "$args3" "$args4" "$args5" "$args6" ;;
+        8) set -- "$args0" "$args1" "$args2" "$args3" "$args4" "$args5" "$args6" "$args7" ;;
+        9) set -- "$args0" "$args1" "$args2" "$args3" "$args4" "$args5" "$argsargs7" "$args8" ;;
+    esac
+fi
+
+# Escape application args
+save () {
+    # არგუმენტების უსაფრთხოდ გადაცემა
+    for i do printf %s\\n "$i" | sed "s/'/'\\\\''/g;1s/^/'/;\$s/\$/' \\\\/" ; done
+    echo " "
+}
+
+APP_ARGS=`save "$@"`
+
+# Java command-ის აგება
+eval set -- $DEFAULT_JVM_OPTS $JAVA_OPTS $GRADLE_OPTS \
+"\"-Dorg.gradle.appname=$APP_BASE_NAME\"" \
+-classpath "\"$CLASSPATH\"" \
+org.gradle.wrapper.GradleWrapperMain "$APP_ARGS"
+
+exec "$JAVACMD" "$@"
+
+
